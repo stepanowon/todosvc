@@ -3,6 +3,9 @@ import loki from "lokijs";
 let todolist;
 let id = new Date().getTime();
 
+// 같은 밀리초에 여러 번 호출되어도 중복되지 않는 타임스탬프 기반 id
+const nextId = () => (id = Math.max(new Date().getTime(), id + 1));
+
 // let databaseInitialize= () => {
 //     todolist = db.getCollection("todolist");
 //     if (todolist === null) {
@@ -60,11 +63,10 @@ initializeDatabase();
 export const createNewOwner = ({ owner }) => {
   try {
     const queryResult = todolist.find({ owner });
-    const localId = new Date().getTime();
     if (queryResult.length === 0) {
-      todolist.insert({ owner, id: localId, todo: "ES6 공부", desc: "ES6공부를 해야 합니다", done: true });
-      todolist.insert({ owner, id: localId + 1, todo: "Vue 학습", desc: "React 학습을 해야 합니다", done: false });
-      todolist.insert({ owner, id: localId + 2, todo: "야구장", desc: "프로야구 경기도 봐야합니다.", done: false });
+      todolist.insert({ owner, id: nextId(), todo: "ES6 공부", desc: "ES6공부를 해야 합니다", done: true });
+      todolist.insert({ owner, id: nextId(), todo: "Vue 학습", desc: "React 학습을 해야 합니다", done: false });
+      todolist.insert({ owner, id: nextId(), todo: "야구장", desc: "프로야구 경기도 봐야합니다.", done: false });
       return { status: "success", message: "샘플 데이터 생성 성공!" };
     } else {
       return { status: "fail", message: "생성 실패 : 이미 존재하는 owner입니다." };
@@ -106,7 +108,7 @@ export const addTodo = ({ owner, todo, desc }) => {
     
     const item = { 
       owner, 
-      id: new Date().getTime(), 
+      id: nextId(), 
       todo: todo.trim(), 
       desc: desc || "", 
       done: false 

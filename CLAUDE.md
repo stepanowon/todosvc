@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm start` - Run production server from build/ directory
 
 ### Node.js Version
-- Requires Node.js ≥22.0.0 as specified in engines field
+- Requires Node.js ≥22.18.0 as specified in engines field
 
 ## Architecture Overview
 

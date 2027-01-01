@@ -5,15 +5,12 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.updateTodo = exports.toggleDone = exports.getTodoList = exports.getTodoItem = exports.deleteTodo = exports.createNewOwner = exports.addTodo = void 0;
 var _lokijs = _interopRequireDefault(require("lokijs"));
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { "default": e }; }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-var todolist;
-var id = new Date().getTime();
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+let todolist;
+let id = new Date().getTime();
+
+// 같은 밀리초에 여러 번 호출되어도 중복되지 않는 타임스탬프 기반 id
+const nextId = () => id = Math.max(new Date().getTime(), id + 1);
 
 // let databaseInitialize= () => {
 //     todolist = db.getCollection("todolist");
@@ -39,22 +36,24 @@ var id = new Date().getTime();
 // 	autosaveInterval: 60000
 // });
 
-var cleanTodoItem = function cleanTodoItem(item) {
-  var cleanItem = _objectSpread({}, item);
+const cleanTodoItem = item => {
+  const cleanItem = {
+    ...item
+  };
   delete cleanItem.meta;
   delete cleanItem["$loki"];
   delete cleanItem.owner;
   return cleanItem;
 };
-var db = new _lokijs["default"]();
+const db = new _lokijs.default();
 todolist = db.getCollection("todolist");
 if (todolist === null) {
   todolist = db.addCollection("todolist", {
     indices: ["owner", "id"]
   });
 }
-var initializeDatabase = function initializeDatabase() {
-  var sampleData = [{
+const initializeDatabase = () => {
+  const sampleData = [{
     owner: "gdhong",
     id: 123456789,
     todo: "ES6 공부",
@@ -103,36 +102,34 @@ var initializeDatabase = function initializeDatabase() {
     desc: "공인강사들 모임이 있습니다.",
     done: true
   }];
-  sampleData.forEach(function (data) {
-    return todolist.insert(data);
-  });
+  sampleData.forEach(data => todolist.insert(data));
 };
 initializeDatabase();
-var createNewOwner = exports.createNewOwner = function createNewOwner(_ref) {
-  var owner = _ref.owner;
+const createNewOwner = ({
+  owner
+}) => {
   try {
-    var queryResult = todolist.find({
-      owner: owner
+    const queryResult = todolist.find({
+      owner
     });
-    var localId = new Date().getTime();
     if (queryResult.length === 0) {
       todolist.insert({
-        owner: owner,
-        id: localId,
+        owner,
+        id: nextId(),
         todo: "ES6 공부",
         desc: "ES6공부를 해야 합니다",
         done: true
       });
       todolist.insert({
-        owner: owner,
-        id: localId + 1,
+        owner,
+        id: nextId(),
         todo: "Vue 학습",
         desc: "React 학습을 해야 합니다",
         done: false
       });
       todolist.insert({
-        owner: owner,
-        id: localId + 2,
+        owner,
+        id: nextId(),
         todo: "야구장",
         desc: "프로야구 경기도 봐야합니다.",
         done: false
@@ -154,11 +151,13 @@ var createNewOwner = exports.createNewOwner = function createNewOwner(_ref) {
     };
   }
 };
-var getTodoList = exports.getTodoList = function getTodoList(_ref2) {
-  var owner = _ref2.owner;
+exports.createNewOwner = createNewOwner;
+const getTodoList = ({
+  owner
+}) => {
   try {
-    var queryResult = todolist.chain().find({
-      owner: owner
+    const queryResult = todolist.chain().find({
+      owner
     }).simplesort("id").data();
     return queryResult.map(cleanTodoItem);
   } catch (ex) {
@@ -168,13 +167,15 @@ var getTodoList = exports.getTodoList = function getTodoList(_ref2) {
     };
   }
 };
-var getTodoItem = exports.getTodoItem = function getTodoItem(_ref3) {
-  var owner = _ref3.owner,
-    id = _ref3.id;
+exports.getTodoList = getTodoList;
+const getTodoItem = ({
+  owner,
+  id
+}) => {
   try {
-    var parsedId = parseInt(id, 10);
-    var one = todolist.findOne({
-      owner: owner,
+    const parsedId = parseInt(id, 10);
+    const one = todolist.findOne({
+      owner,
       id: parsedId
     });
     if (!one) {
@@ -191,17 +192,19 @@ var getTodoItem = exports.getTodoItem = function getTodoItem(_ref3) {
     };
   }
 };
-var addTodo = exports.addTodo = function addTodo(_ref4) {
-  var owner = _ref4.owner,
-    todo = _ref4.todo,
-    desc = _ref4.desc;
+exports.getTodoItem = getTodoItem;
+const addTodo = ({
+  owner,
+  todo,
+  desc
+}) => {
   try {
     if (!todo || todo.trim() === "") {
       throw new Error("할일을 입력하셔야 합니다.");
     }
-    var item = {
-      owner: owner,
-      id: new Date().getTime(),
+    const item = {
+      owner,
+      id: nextId(),
       todo: todo.trim(),
       desc: desc || "",
       done: false
@@ -223,13 +226,15 @@ var addTodo = exports.addTodo = function addTodo(_ref4) {
     };
   }
 };
-var deleteTodo = exports.deleteTodo = function deleteTodo(_ref5) {
-  var owner = _ref5.owner,
-    id = _ref5.id;
+exports.addTodo = addTodo;
+const deleteTodo = ({
+  owner,
+  id
+}) => {
   try {
-    var parsedId = parseInt(id, 10);
-    var one = todolist.findOne({
-      owner: owner,
+    const parsedId = parseInt(id, 10);
+    const one = todolist.findOne({
+      owner,
       id: parsedId
     });
     if (!one) {
@@ -254,16 +259,18 @@ var deleteTodo = exports.deleteTodo = function deleteTodo(_ref5) {
     };
   }
 };
-var updateTodo = exports.updateTodo = function updateTodo(_ref6) {
-  var owner = _ref6.owner,
-    id = _ref6.id,
-    todo = _ref6.todo,
-    desc = _ref6.desc,
-    done = _ref6.done;
+exports.deleteTodo = deleteTodo;
+const updateTodo = ({
+  owner,
+  id,
+  todo,
+  desc,
+  done
+}) => {
   try {
-    var parsedId = parseInt(id, 10);
-    var one = todolist.findOne({
-      owner: owner,
+    const parsedId = parseInt(id, 10);
+    const one = todolist.findOne({
+      owner,
       id: parsedId
     });
     if (!one) {
@@ -293,13 +300,15 @@ var updateTodo = exports.updateTodo = function updateTodo(_ref6) {
     };
   }
 };
-var toggleDone = exports.toggleDone = function toggleDone(_ref7) {
-  var owner = _ref7.owner,
-    id = _ref7.id;
+exports.updateTodo = updateTodo;
+const toggleDone = ({
+  owner,
+  id
+}) => {
   try {
-    var parsedId = parseInt(id, 10);
-    var one = todolist.findOne({
-      owner: owner,
+    const parsedId = parseInt(id, 10);
+    const one = todolist.findOne({
+      owner,
       id: parsedId
     });
     if (!one) {
@@ -326,3 +335,4 @@ var toggleDone = exports.toggleDone = function toggleDone(_ref7) {
     };
   }
 };
+exports.toggleDone = toggleDone;

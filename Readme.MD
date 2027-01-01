@@ -11,7 +11,7 @@ Node.js, Express, LokiJS를 사용하여 구축된 간단한 RESTful 웹 서비�
 
 ## 사전 요구 사항
 
-*   Node.js (버전 22.0.0 이상)
+*   Node.js (버전 22.18.0 이상)
 
 ## 시작하기
 

@@ -85,7 +85,7 @@ export default (app) => {
   // 할일 추가
   const addTodoHandler = (req, res) => {
     const { owner } = req.params;
-    const { todo, desc } = req.body;
+    const { todo, desc } = req.body ?? {};
     const result = addTodo({ owner, todo, desc });
     res.json(result);
   };
@@ -103,7 +103,7 @@ export default (app) => {
   // 할일 수정
   const updateTodoHandler = (req, res) => {
     const { owner, id } = req.params;
-    const { todo, done, desc } = req.body;
+    const { todo, done, desc } = req.body ?? {};
     const result = updateTodo({ owner, id, todo, done, desc });
     res.json(result);
   };
